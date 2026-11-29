@@ -1,0 +1,20 @@
+---
+import '../styles/editorial.css';
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · Publisher` : 'Publisher'}</title>
+    <link rel="icon" href="/publisher.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="masthead shell">
+      <a href="/" class="wordmark">Publisher<span aria-hidden="true"></span></a>
+      <a href="/" class="catalog-link" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Catálogo</a>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>

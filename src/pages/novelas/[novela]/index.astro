@@ -1,0 +1,56 @@
+---
+import Publication from '../../../layouts/Publication.astro';
+import { novel } from '../../../novel';
+---
+<Publication title={novel.title}>
+  <div class="book shell">
+    <a class="back" href="/">Volver al catálogo</a>
+    <div class="book-layout">
+      <img class="book-cover" src={novel.cover} alt="" width="720" height="1080" />
+      <div data-chapter-index>
+        <h1>{novel.title}</h1>
+        <p class="synopsis">{novel.summary}</p>
+        <section class="chapter-index" aria-labelledby="chapters-title">
+          <h2 id="chapters-title">Capítulos</h2>
+          <p class="metadata" data-count hidden></p>
+          <ol>
+            {novel.chapters.map((chapter, index) => (
+              <li>
+                <a href={novel.href + chapter.slug + '/'} data-chapter={chapter.slug}>
+                  <span class="chapter-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span>{chapter.title}</span>
+                  <span class="chapter-state" data-state></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </div>
+  </div>
+</Publication>
+
+<script>
+  import { isRead } from '../../../progress';
+
+  const index = document.querySelector('[data-chapter-index]');
+  const chapters = [...(index?.querySelectorAll<HTMLElement>('[data-chapter]') ?? [])];
+  const count = index?.querySelector<HTMLElement>('[data-count]');
+
+  function refreshProgress() {
+    const read = chapters.map((chapter) => isRead(chapter.dataset.chapter!));
+    const next = read.indexOf(false);
+    chapters.forEach((chapter, position) => {
+      const state = chapter.querySelector<HTMLElement>('[data-state]')!;
+      state.textContent = read[position] ? 'Leído' : position === next ? 'Por leer' : '';
+      state.classList.toggle('next-chapter', position === next);
+    });
+    if (count) {
+      count.textContent = `${read.filter(Boolean).length} de ${chapters.length} capítulos leídos`;
+      count.hidden = false;
+    }
+  }
+
+  refreshProgress();
+  window.addEventListener('pageshow', refreshProgress);
+</script>

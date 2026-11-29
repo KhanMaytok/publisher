@@ -1,0 +1,15 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T04:27:58.140Z",
+        "reason": "user confirmed: aprobó aplicar la identidad editorial de DESIGN.md, que usa Inter para navegación, cifras y estados."
+      }
+    ]
+  }
+}

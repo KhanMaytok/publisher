@@ -1,0 +1,48 @@
+---
+import Publication from '../../../layouts/Publication.astro';
+import { novel } from '../../../novel';
+
+export function getStaticPaths() {
+  return novel.chapters.map((chapter, index) => ({
+    params: { capitulo: chapter.slug },
+    props: { chapter, index },
+  }));
+}
+
+const { chapter, index } = Astro.props;
+const next = novel.chapters[index + 1];
+---
+<Publication title={chapter.title}>
+  <article class="reader">
+    <a class="back" href={novel.href}>{novel.title}</a>
+    <header class="chapter-heading">
+      <h1>{chapter.title}</h1>
+      <p class="metadata">Capítulo {index + 1} de {novel.chapters.length}</p>
+    </header>
+    <div class="prose">
+      {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <footer class="chapter-end" data-read-at-end={chapter.slug}>
+      <a href={next ? novel.href + next.slug + '/' : novel.href}>
+        {next ? `Siguiente capítulo · ${next.title}` : 'Volver a los capítulos'}
+      </a>
+    </footer>
+  </article>
+</Publication>
+
+<script>
+  import { markRead } from '../../../progress';
+
+  const end = document.querySelector<HTMLElement>('[data-read-at-end]');
+  if (end?.dataset.readAtEnd) {
+    const chapter = end.dataset.readAtEnd;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        markRead(chapter);
+        observer.disconnect();
+      }
+    });
+    observer.observe(end);
+    end.querySelector('a')?.addEventListener('click', () => markRead(chapter));
+  }
+</script>
