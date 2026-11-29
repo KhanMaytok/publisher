@@ -1,14 +1,14 @@
-export function isRead(chapter: string) {
+export function isRead(novel: string, chapter: string) {
   try {
-    return localStorage.getItem(`publisher:la-ultima-marea:${chapter}`) === 'read';
+    return localStorage.getItem(`publisher:${novel}:${chapter}`) === 'read';
   } catch {
     return false;
   }
 }
 
-export function markRead(chapter: string) {
+export function markRead(novel: string, chapter: string) {
   try {
-    localStorage.setItem(`publisher:la-ultima-marea:${chapter}`, 'read');
+    localStorage.setItem(`publisher:${novel}:${chapter}`, 'read');
   } catch {
     // Chapter navigation still works when storage is unavailable.
   }

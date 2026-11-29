@@ -1,4 +1,32 @@
-# Astro Starter Kit: Minimal
+# Publisher
+
+## Editar novelas y capítulos
+
+Cada novela tiene una carpeta en `src/content/novelas/`. Dentro, `novela.md`
+define el título (`title`), la sinopsis (`summary`) y la posición en el catálogo
+(`order`). La portada correspondiente va en `public/portadas/<novela>.webp`.
+
+Cada capítulo es un archivo en `capitulos/` dentro de esa carpeta. Escribe el
+título y la posición del capítulo en el encabezado, y el texto en Markdown
+debajo del segundo `---`.
+
+```markdown
+---
+title: "La luz encendida"
+order: 1
+---
+
+El autobús la dejó en la curva.
+```
+
+Usa números enteros positivos para `order`. El nombre de la carpeta de la
+novela y el nombre del archivo del capítulo forman la URL y la clave del
+avance guardado. Mantenlos al editar un capítulo ya publicado.
+
+Ejecuta `npm run dev` para revisar los cambios y `npm run build` para generar
+el sitio estático.
+
+## Plantilla de Astro
 
 ```sh
 npm create astro@latest -- --template minimal

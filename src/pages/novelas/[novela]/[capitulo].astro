@@ -1,16 +1,18 @@
 ---
 import Publication from '../../../layouts/Publication.astro';
-import { novel } from '../../../novel';
+import { render } from 'astro:content';
+import { novels } from '../../../catalog';
 
 export function getStaticPaths() {
-  return novel.chapters.map((chapter, index) => ({
-    params: { capitulo: chapter.slug },
-    props: { chapter, index },
-  }));
+  return novels.flatMap((novel) => novel.chapters.map((chapter, index) => ({
+    params: { novela: novel.slug, capitulo: chapter.slug },
+    props: { novel, chapter, index },
+  })));
 }
 
-const { chapter, index } = Astro.props;
+const { novel, chapter, index } = Astro.props;
 const next = novel.chapters[index + 1];
+const { Content } = await render(chapter.entry);
 ---
 <Publication title={chapter.title}>
   <article class="reader">
@@ -20,9 +22,9 @@ const next = novel.chapters[index + 1];
       <p class="metadata">Capítulo {index + 1} de {novel.chapters.length}</p>
     </header>
     <div class="prose">
-      {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <Content />
     </div>
-    <footer class="chapter-end" data-read-at-end={chapter.slug}>
+    <footer class="chapter-end" data-read-at-end={chapter.slug} data-novel={novel.slug}>
       <a href={next ? novel.href + next.slug + '/' : novel.href}>
         {next ? `Siguiente capítulo · ${next.title}` : 'Volver a los capítulos'}
       </a>
@@ -34,15 +36,23 @@ const next = novel.chapters[index + 1];
   import { markRead } from '../../../progress';
 
   const end = document.querySelector<HTMLElement>('[data-read-at-end]');
-  if (end?.dataset.readAtEnd) {
+  if (end?.dataset.readAtEnd && end.dataset.novel) {
     const chapter = end.dataset.readAtEnd;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        markRead(chapter);
-        observer.disconnect();
+    const novel = end.dataset.novel;
+    // A short chapter can show its footer on arrival, before anyone has read it.
+    let footerWasOffscreen = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          footerWasOffscreen = true;
+        } else if (footerWasOffscreen) {
+          markRead(novel, chapter);
+          observer.disconnect();
+          break;
+        }
       }
     });
     observer.observe(end);
-    end.querySelector('a')?.addEventListener('click', () => markRead(chapter));
+    end.querySelector('a')?.addEventListener('click', () => markRead(novel, chapter));
   }
 </script>

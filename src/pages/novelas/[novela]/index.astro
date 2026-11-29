@@ -1,13 +1,19 @@
 ---
 import Publication from '../../../layouts/Publication.astro';
-import { novel } from '../../../novel';
+import { novels } from '../../../catalog';
+
+export function getStaticPaths() {
+  return novels.map((novel) => ({ params: { novela: novel.slug }, props: { novel } }));
+}
+
+const { novel } = Astro.props;
 ---
 <Publication title={novel.title}>
   <div class="book shell">
     <a class="back" href="/">Volver al catálogo</a>
     <div class="book-layout">
       <img class="book-cover" src={novel.cover} alt="" width="720" height="1080" />
-      <div data-chapter-index>
+      <div data-chapter-index={novel.slug}>
         <h1>{novel.title}</h1>
         <p class="synopsis">{novel.summary}</p>
         <section class="chapter-index" aria-labelledby="chapters-title">
@@ -33,12 +39,14 @@ import { novel } from '../../../novel';
 <script>
   import { isRead } from '../../../progress';
 
-  const index = document.querySelector('[data-chapter-index]');
+  const index = document.querySelector<HTMLElement>('[data-chapter-index]');
   const chapters = [...(index?.querySelectorAll<HTMLElement>('[data-chapter]') ?? [])];
   const count = index?.querySelector<HTMLElement>('[data-count]');
 
   function refreshProgress() {
-    const read = chapters.map((chapter) => isRead(chapter.dataset.chapter!));
+    const slug = index?.dataset.chapterIndex;
+    if (!slug) return;
+    const read = chapters.map((chapter) => isRead(slug, chapter.dataset.chapter!));
     const next = read.indexOf(false);
     chapters.forEach((chapter, position) => {
       const state = chapter.querySelector<HTMLElement>('[data-state]')!;

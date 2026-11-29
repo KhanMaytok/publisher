@@ -1,16 +1,16 @@
 ---
 import Publication from '../layouts/Publication.astro';
-import { novel } from '../novel';
+import { novels } from '../catalog';
 ---
 
 <Publication>
   <section class="catalog shell" aria-labelledby="catalog-title">
     <h1 id="catalog-title">Catálogo</h1>
     <ul class="cover-shelf">
-      {[novel].map((book) => (
+      {novels.map((book, position) => (
         <li>
           <a class="catalog-book" href={book.href}>
-            <img src={book.cover} alt="" width="720" height="1080" fetchpriority="high" />
+            <img src={book.cover} alt="" width="720" height="1080" loading={position < 4 ? 'eager' : 'lazy'} fetchpriority={position === 0 ? 'high' : undefined} />
             <span class="catalog-title">{book.title}</span>
           </a>
           <p class="metadata">Novela de ejemplo · {book.chapters.length} capítulos</p>
