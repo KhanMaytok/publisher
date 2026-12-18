@@ -22,7 +22,8 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
-            middleware.web(|web| {
+            // CapRover's nginx terminates TLS and forwards the original scheme in X-Forwarded-Proto.
+            middleware.trust_proxies(["*"]).web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);
             });
