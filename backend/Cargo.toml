@@ -10,6 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
+image = "0.25.10"
 laravel-rust = { version = "0.4", features = ["database-postgres", "redis", "sqs"] }
 mimalloc = "0.1"
 pulldown-cmark = "0.13.6"

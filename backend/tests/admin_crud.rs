@@ -33,6 +33,11 @@ async fn admins_can_create_a_novel(app: Application) -> laravel::Result<()> {
     assert_eq!(novel.title, "Nueva novela");
     assert_eq!(novel.position, 3);
     assert!(novel.published);
+    assert!(
+        novel.cover.ends_with(".webp"),
+        "cover should be converted to webp: {}",
+        novel.cover
+    );
 
     let path = novel
         .cover
@@ -61,6 +66,21 @@ async fn novels_are_validated(app: Application) -> laravel::Result<()> {
         .form([("title", ""), ("slug", "repetida"), ("summary", "x")])
         .await
         .assert_redirect_back_with_errors(&["title", "slug"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn cover_uploads_must_be_images(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().create().await?;
+
+    app.post("/admin/novels")
+        .acting_as(&admin)
+        .from("/admin/novels/create")
+        .attach("cover", Attachment::fake("cover.png", 10))
+        .form([("title", "X"), ("slug", "x"), ("summary", "x")])
+        .await
+        .assert_redirect_back_with_errors(&["cover"]);
 
     Ok(())
 }

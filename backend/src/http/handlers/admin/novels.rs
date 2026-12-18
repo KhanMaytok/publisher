@@ -18,7 +18,7 @@ pub struct StoreNovel {
     pub slug: String,
     #[validate(required)]
     pub summary: String,
-    #[validate(required, image, max_kilobytes(2048))]
+    #[validate(required, image, max_kilobytes(5120))]
     pub cover: UploadedFile,
     #[serde(default)]
     #[validate(min_value(0))]
@@ -36,7 +36,7 @@ pub struct UpdateNovel {
     pub slug: String,
     #[validate(required)]
     pub summary: String,
-    #[validate(image, max_kilobytes(2048))]
+    #[validate(image, max_kilobytes(5120))]
     pub cover: Option<UploadedFile>,
     #[serde(default)]
     #[validate(min_value(0))]
@@ -103,7 +103,9 @@ pub async fn update(mut novel: Novel, Valid(form): Valid<UpdateNovel>) -> larave
     })
     .await?;
 
-    if cover != old_cover && let Some(path) = cover_path(&old_cover) {
+    if cover != old_cover
+        && let Some(path) = cover_path(&old_cover)
+    {
         storage::disk("public")?.delete(path).await?;
     }
 

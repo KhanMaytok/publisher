@@ -81,6 +81,7 @@ function submit() {
                 <div class="field">
                     <label for="cover">Portada</label>
                     <input id="cover" ref="coverInput" type="file" accept="image/*" @change="onCover" />
+                    <p class="hint">Imagen de hasta 5 MB. Se ajusta a 720×1080 y se convierte a WebP.</p>
                     <p v-if="form.errors.cover" class="error">{{ form.errors.cover }}</p>
                     <img v-if="novel" class="thumb" :src="novel.cover" alt="" style="width: 5rem; height: 7.5rem" />
                 </div>
