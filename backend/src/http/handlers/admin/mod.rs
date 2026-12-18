@@ -2,9 +2,9 @@ pub mod novels;
 
 use std::io::Cursor;
 
+use image::ImageReader;
 use image::codecs::webp::WebPEncoder;
 use image::imageops::FilterType;
-use image::ImageReader;
 use laravel::http::UploadedFile;
 use laravel::prelude::*;
 use laravel::{storage, str};
