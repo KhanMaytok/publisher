@@ -4,7 +4,8 @@ Estado: el sitio ya corre en producción (CapRover, app `publisher`) con Laravel
 Inertia + Vue 3 y PostgreSQL. El proyecto Astro original fue retirado; el contenido
 editorial se conserva en `src/content/`.
 
-Nada de esta lista está implementado. Está ordenado por impacto y riesgo.
+Nada de esta lista está implementado salvo lo marcado como hecho. Está ordenado por
+impacto y riesgo.
 
 ## 1. Continuidad de datos (prioridad alta)
 
@@ -21,7 +22,7 @@ Nada de esta lista está implementado. Está ordenado por impacto y riesgo.
 
 - **Cookies de sesión con `secure`/`SameSite` explícitos**, ahora que todo va por HTTPS.
 - **Acotar `trust_proxies(["*"])`** a la red interna de Docker en lugar de confiar en
-  cualquier proxy.
+  cualquier proxy (ver nota: el login tras el proxy ya está resuelto, commit `afdf8d0`).
 - **HSTS** en el proxy de CapRover (el force SSL ya está activo).
 - **Healthcheck** usando la ruta `/up` que ya expone la app, para que CapRover reinicie
   un contenedor colgado.
@@ -53,18 +54,20 @@ Nada de esta lista está implementado. Está ordenado por impacto y riesgo.
 
 ## 5. SEO y sitio público
 
-- **Metadatos**: falta `meta description`, Open Graph/Twitter (`og:image` con la
-  portada) y canonical.
-- **`sitemap.xml` y feed RSS/Atom** de novelas y capítulos.
-- **Enlace "capítulo anterior"** además del siguiente, y un "continuar leyendo" en el
-  catálogo usando el progreso de localStorage.
-- **Página 404 con enlace al catálogo** (hoy muestra solo el número y el mensaje).
+- ~~**Metadatos**: falta `meta description`, Open Graph/Twitter (`og:image` con la
+  portada) y canonical.~~ (hecho: defaults en `app.rs` + por página en los handlers)
+- ~~**`sitemap.xml` y feed RSS/Atom** de novelas y capítulos.~~ (hecho: `/sitemap.xml` y
+  `/feed.xml`)
+- ~~**Enlace "capítulo anterior"** además del siguiente, y un "continuar leyendo" en el
+  catálogo usando el progreso de localStorage.~~ (hecho)
+- ~~**Página 404 con enlace al catálogo** (hoy muestra solo el número y el mensaje).~~
+  (hecho)
 
 ## 6. Admin (usabilidad)
 
-- **Slug automático** a partir del título (editable), con vista previa.
-- **Reordenar capítulos** (subir/bajar o drag & drop) y acciones masivas
-  publicar/despublicar.
+- ~~**Slug automático** a partir del título (editable), con vista previa.~~ (hecho)
+- ~~**Reordenar capítulos** (subir/bajar o drag & drop) y acciones masivas
+  publicar/despublicar.~~ (hecho: subir/bajar + publicar/despublicar masivo)
 - **Vista previa de borradores**: hoy una novela o capítulo sin publicar da 404
   también para el admin.
 - **Paginación y búsqueda** en las listas.
@@ -73,7 +76,8 @@ Nada de esta lista está implementado. Está ordenado por impacto y riesgo.
 ## 7. Rendimiento
 
 - ~~El catálogo hace **una consulta de conteo por novela** (N+1). Con 7 novelas es
-  irrelevante; con cientos conviene una consulta agrupada.~~ (hecho: `with_count_where`)
+  irrelevante; con cientos conviene una consulta agrupada.~~ (hecho: una consulta de
+  capítulos agrupada en memoria)
 - Cache fuerte de assets estáticos (los activos con hash ya se pueden cachear).
 
 ## 8. Limpieza

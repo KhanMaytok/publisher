@@ -1,4 +1,4 @@
-use laravel::head::{self, Head};
+use laravel::head::{self, Head, OgImage, OgType};
 use laravel::inertia::{self, Page, props};
 use pulldown_cmark::{Parser, html};
 use serde_json::json;
@@ -17,12 +17,25 @@ pub async fn show(novel: Novel, chapter: Chapter) -> laravel::Result<Page> {
         .await?;
 
     let index = chapters.iter().position(|entry| entry.id == chapter.id).unwrap_or(0);
+    let previous = index.checked_sub(1).and_then(|position| chapters.get(position));
     let next = chapters.get(index + 1);
 
     let mut body_html = String::new();
     html::push_html(&mut body_html, Parser::new(&chapter.body));
 
-    head::merge(Head::new().title(&chapter.title));
+    head::merge(
+        Head::new()
+            .title(&chapter.title)
+            .description(format!(
+                "Capítulo {} de {} de «{}»: {}",
+                index + 1,
+                chapters.len(),
+                novel.title,
+                chapter.title
+            ))
+            .og_type(OgType::Article)
+            .og_image(OgImage::new(&novel.cover).alt(&novel.title)),
+    );
 
     Ok(inertia::render(
         "Chapter",
@@ -35,6 +48,7 @@ pub async fn show(novel: Novel, chapter: Chapter) -> laravel::Result<Page> {
             }),
             index,
             total => chapters.len(),
+            previous => previous.map(|entry| json!({ "slug": entry.slug, "title": entry.title })),
             next => next.map(|entry| json!({ "slug": entry.slug, "title": entry.title })),
         },
     ))

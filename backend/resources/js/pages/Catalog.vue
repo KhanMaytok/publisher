@@ -1,17 +1,38 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 
 import Publication from '../layouts/Publication.vue';
+import { isRead } from '../progress';
+
+interface ChapterLink {
+    slug: string;
+    title: string;
+}
 
 interface CatalogNovel {
     slug: string;
     title: string;
     summary: string;
     cover: string;
-    chapter_count: number;
+    chapters: ChapterLink[];
 }
 
-defineProps<{ novels: CatalogNovel[] }>();
+const props = defineProps<{ novels: CatalogNovel[] }>();
+
+const shelf = computed(() =>
+    props.novels.map((book) => {
+        const href = `/novelas/${book.slug}`;
+        const next = book.chapters.find((chapter) => !isRead(book.slug, chapter.slug));
+
+        return {
+            ...book,
+            href,
+            next,
+            started: book.chapters.some((chapter) => isRead(book.slug, chapter.slug)),
+        };
+    }),
+);
 </script>
 
 <template>
@@ -19,8 +40,8 @@ defineProps<{ novels: CatalogNovel[] }>();
         <section class="catalog shell" aria-labelledby="catalog-title">
             <h1 id="catalog-title">Catálogo</h1>
             <ul class="cover-shelf">
-                <li v-for="(book, position) in novels" :key="book.slug">
-                    <Link class="catalog-book" :href="`/novelas/${book.slug}/`">
+                <li v-for="(book, position) in shelf" :key="book.slug">
+                    <Link class="catalog-book" :href="book.href">
                         <img
                             :src="book.cover"
                             alt=""
@@ -31,7 +52,11 @@ defineProps<{ novels: CatalogNovel[] }>();
                         />
                         <span class="catalog-title">{{ book.title }}</span>
                     </Link>
-                    <p class="metadata">Novela de ejemplo · {{ book.chapter_count }} capítulos</p>
+                    <p class="metadata">Novela de ejemplo · {{ book.chapters.length }} capítulos</p>
+                    <Link v-if="book.started && book.next" class="continue" :href="`${book.href}/${book.next.slug}`">
+                        Continuar leyendo · {{ book.next.title }}
+                    </Link>
+                    <p v-else-if="book.started" class="continue">Leído</p>
                 </li>
             </ul>
         </section>

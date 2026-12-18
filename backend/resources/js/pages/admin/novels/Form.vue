@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 import AdminLayout from '../../../layouts/AdminLayout.vue';
+import { useAutoSlug } from '../../../composables/useAutoSlug';
 
 interface NovelDetail {
     id: number;
@@ -24,6 +25,8 @@ const form = useForm({
     published: props.novel?.published ?? true,
     cover: null as File | null,
 });
+
+const { markTouched } = useAutoSlug(form, props.novel?.slug);
 
 const coverInput = ref<HTMLInputElement | null>(null);
 
@@ -68,7 +71,8 @@ function submit() {
                 </div>
                 <div class="field">
                     <label for="slug">Slug</label>
-                    <input id="slug" v-model="form.slug" type="text" />
+                    <input id="slug" v-model="form.slug" type="text" @input="markTouched" />
+                    <p class="hint">Se publicará en /novelas/{{ form.slug || '…' }}/</p>
                     <p v-if="form.errors.slug" class="error">{{ form.errors.slug }}</p>
                 </div>
             </div>

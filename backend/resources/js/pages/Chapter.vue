@@ -10,15 +10,13 @@ interface NovelRef {
     title: string;
 }
 
-interface ChapterDetail {
+interface ChapterRef {
     slug: string;
     title: string;
-    body_html: string;
 }
 
-interface NextChapter {
-    slug: string;
-    title: string;
+interface ChapterDetail extends ChapterRef {
+    body_html: string;
 }
 
 const props = defineProps<{
@@ -26,7 +24,8 @@ const props = defineProps<{
     chapter: ChapterDetail;
     index: number;
     total: number;
-    next: NextChapter | null;
+    previous: ChapterRef | null;
+    next: ChapterRef | null;
 }>();
 
 const end = ref<HTMLElement | null>(null);
@@ -65,15 +64,19 @@ onBeforeUnmount(() => {
 <template>
     <Publication :title="chapter.title">
         <article class="reader">
-            <Link class="back" :href="`/novelas/${novel.slug}/`">{{ novel.title }}</Link>
+            <Link class="back" :href="`/novelas/${novel.slug}`">{{ novel.title }}</Link>
             <header class="chapter-heading">
                 <h1>{{ chapter.title }}</h1>
                 <p class="metadata">Capítulo {{ index + 1 }} de {{ total }}</p>
             </header>
             <div class="prose" v-html="chapter.body_html"></div>
             <footer ref="end" class="chapter-end" :data-read-at-end="chapter.slug" :data-novel="novel.slug">
+                <Link v-if="previous" class="previous" :href="`/novelas/${novel.slug}/${previous.slug}`">
+                    Capítulo anterior · {{ previous.title }}
+                </Link>
+                <span v-else></span>
                 <Link
-                    :href="next ? `/novelas/${novel.slug}/${next.slug}/` : `/novelas/${novel.slug}/`"
+                    :href="next ? `/novelas/${novel.slug}/${next.slug}` : `/novelas/${novel.slug}`"
                     @click="markFromLink"
                 >
                     {{ next ? `Siguiente capítulo · ${next.title}` : 'Volver a los capítulos' }}

@@ -28,7 +28,7 @@ async fn the_catalog_lists_published_novels(app: Application) -> laravel::Result
         .component("Catalog")
         .has_count("novels", 1)
         .equals("novels.0.slug", "visible")
-        .equals("novels.0.chapter_count", 1);
+        .has_count("novels.0.chapters", 1);
 
     Ok(())
 }
@@ -70,6 +70,7 @@ async fn the_chapter_page_renders_markdown_and_navigation(app: Application) -> l
         .equals("index", 0)
         .equals("total", 2)
         .equals("next.slug", "dos")
+        .equals("previous", serde_json::Value::Null)
         .satisfies("chapter.body_html", |html: String| {
             html.contains("<p>Hola <em>mundo</em></p>")
         });
@@ -79,7 +80,8 @@ async fn the_chapter_page_renders_markdown_and_navigation(app: Application) -> l
         .assert_ok()
         .assert_inertia()
         .equals("index", 1)
-        .equals("next", serde_json::Value::Null);
+        .equals("next", serde_json::Value::Null)
+        .equals("previous.slug", "uno");
 
     Ok(())
 }
@@ -103,4 +105,37 @@ async fn unpublished_content_is_not_found(app: Application) -> laravel::Result<(
 async fn missing_novels_and_chapters_are_not_found(app: Application) {
     app.get("/novelas/no-existe").await.assert_not_found();
     app.get("/novelas/no-existe/tampoco").await.assert_not_found();
+}
+
+#[laravel::test]
+async fn pages_have_social_metadata(app: Application) -> laravel::Result<()> {
+    let book = novel("cartas", "Cartas", true).await?;
+    create!(book.chapters() { slug: "uno", title: "Uno", position: 1, body: "Uno", published: true }).await?;
+
+    app.get("/")
+        .await
+        .assert_head()
+        .title("Publisher")
+        .meta("description", "Novelas por capítulos de Publisher.")
+        .has("canonical")
+        .has("og:title")
+        .has("twitter:card");
+
+    app.get("/novelas/cartas")
+        .await
+        .assert_head()
+        .title("Cartas · Publisher")
+        .meta("description", "Resumen de prueba")
+        .meta("og:title", "Cartas · Publisher")
+        .has("og:image")
+        .has("canonical");
+
+    app.get("/novelas/cartas/uno")
+        .await
+        .assert_head()
+        .title("Uno · Publisher")
+        .meta("description", "Capítulo 1 de 1 de «Cartas»: Uno")
+        .has("og:image");
+
+    Ok(())
 }

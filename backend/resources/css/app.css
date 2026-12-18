@@ -247,6 +247,10 @@ h2 {
     margin-top: 1em;
 }
 .chapter-end {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
     margin-top: 2.5rem;
     padding-top: 1rem;
     border-top: 1px solid var(--rule);
@@ -255,6 +259,19 @@ h2 {
     display: inline-block;
     padding-block: 0.55rem;
     font: 600 0.95rem / 1.5 var(--sans);
+}
+.chapter-end .previous {
+    color: var(--muted);
+}
+.continue {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+p.continue {
+    color: var(--muted);
+    font-weight: 400;
 }
 
 @media (max-width: 42rem) {
@@ -430,6 +447,9 @@ h2 {
     gap: 0.5rem;
     align-items: center;
     flex-wrap: wrap;
+}
+.bulk-bar {
+    margin-bottom: 1rem;
 }
 .toast {
     position: fixed;

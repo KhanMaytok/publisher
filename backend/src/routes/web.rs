@@ -3,12 +3,14 @@ use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::admin;
-use crate::http::handlers::{auth, chapters, novels};
+use crate::http::handlers::{auth, chapters, feeds, novels};
 
 pub fn routes(route: &mut Router) {
     route.get("/", novels::index);
     route.get("/novelas/{novel}", novels::show);
     route.get("/novelas/{novel}/{chapter}", chapters::show).scope_bindings();
+    route.get("/sitemap.xml", feeds::sitemap);
+    route.get("/feed.xml", feeds::feed);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::show_login);
@@ -21,6 +23,8 @@ pub fn routes(route: &mut Router) {
 
         route.get("/", admin::dashboard);
         route.post("/logout", auth::logout);
+        route.put("/novels/{novel}/chapters/order", novels::chapters::reorder);
+        route.put("/novels/{novel}/chapters/publish", novels::chapters::publish);
         resource!(novels).except([Action::Show]);
         resource!(novels::chapters).scope_bindings();
     });

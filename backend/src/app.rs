@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Feed, Head, OgType, Robots, TwitterCard};
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -13,6 +14,18 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
+        })
+        .with_head(|head, config| {
+            head.defaults(
+                Head::new()
+                    .description("Novelas por capítulos de Publisher.")
+                    .canonical()
+                    .og_type(OgType::Website)
+                    .og_site_name(&config.app.name)
+                    .twitter_card(TwitterCard::SummaryLargeImage)
+                    .feed(Feed::rss("/feed.xml").title(&config.app.name)),
+            );
+            head.errors(Head::new().robots([Robots::NoIndex, Robots::Follow]));
         })
         .with_routing(|routing, _| {
             routing

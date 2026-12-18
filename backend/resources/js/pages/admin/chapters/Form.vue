@@ -2,6 +2,7 @@
 import { Link, useForm } from '@inertiajs/vue3';
 
 import AdminLayout from '../../../layouts/AdminLayout.vue';
+import { useAutoSlug } from '../../../composables/useAutoSlug';
 
 interface NovelRef {
     slug: string;
@@ -25,6 +26,8 @@ const form = useForm({
     body: props.chapter?.body ?? '',
     published: props.chapter?.published ?? true,
 });
+
+const { markTouched } = useAutoSlug(form, props.chapter?.slug);
 
 function submit() {
     if (props.chapter) {
@@ -53,7 +56,8 @@ function submit() {
                 </div>
                 <div class="field">
                     <label for="slug">Slug</label>
-                    <input id="slug" v-model="form.slug" type="text" />
+                    <input id="slug" v-model="form.slug" type="text" @input="markTouched" />
+                    <p class="hint">Se publicará en /novelas/{{ novel.slug }}/{{ form.slug || '…' }}/</p>
                     <p v-if="form.errors.slug" class="error">{{ form.errors.slug }}</p>
                 </div>
                 <div class="field">

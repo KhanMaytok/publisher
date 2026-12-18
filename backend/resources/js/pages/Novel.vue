@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
                         </p>
                         <ol>
                             <li v-for="(chapter, index) in chapters" :key="chapter.slug">
-                                <Link :href="`/novelas/${novel.slug}/${chapter.slug}/`" :data-chapter="chapter.slug">
+                                <Link :href="`/novelas/${novel.slug}/${chapter.slug}`" :data-chapter="chapter.slug">
                                     <span class="chapter-number" aria-hidden="true">{{
                                         String(index + 1).padStart(2, '0')
                                     }}</span>

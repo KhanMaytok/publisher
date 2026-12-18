@@ -265,3 +265,37 @@ async fn admins_can_manage_chapters(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[laravel::test]
+async fn admins_can_reorder_and_publish_chapters(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().create().await?;
+    let novel = create!(Novel {
+        slug: "libro",
+        title: "Libro",
+        summary: "x",
+        cover: "/portadas/libro.webp"
+    })
+    .await?;
+    let one = create!(novel.chapters() { slug: "uno", title: "Uno", position: 1, body: "x", published: true }).await?;
+    let two = create!(novel.chapters() { slug: "dos", title: "Dos", position: 2, body: "x", published: true }).await?;
+
+    app.put("/admin/novels/libro/chapters/order")
+        .acting_as(&admin)
+        .json(json!({ "slugs": ["dos", "uno"] }))
+        .await
+        .assert_redirect_to("/admin/novels/libro/chapters");
+
+    assert_eq!(Chapter::find_or_fail(one.id).await?.position, 2);
+    assert_eq!(Chapter::find_or_fail(two.id).await?.position, 1);
+
+    app.put("/admin/novels/libro/chapters/publish")
+        .acting_as(&admin)
+        .json(json!({ "slugs": ["uno"], "published": false }))
+        .await
+        .assert_redirect_to("/admin/novels/libro/chapters");
+
+    assert!(!Chapter::find_or_fail(one.id).await?.published);
+    assert!(Chapter::find_or_fail(two.id).await?.published);
+
+    Ok(())
+}

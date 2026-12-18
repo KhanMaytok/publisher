@@ -1,3 +1,4 @@
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -20,6 +21,59 @@ pub struct ChapterForm {
     pub body: String,
     #[serde(default)]
     pub published: bool,
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ReorderChapters {
+    #[validate(required, min_items(1))]
+    pub slugs: Vec<String>,
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct PublishChapters {
+    pub published: bool,
+    #[validate(required, min_items(1))]
+    pub slugs: Vec<String>,
+}
+
+pub async fn reorder(novel: Novel, Valid(form): Valid<ReorderChapters>) -> laravel::Result<Redirect> {
+    db::transaction(async |_| {
+        for (index, slug) in form.slugs.iter().enumerate() {
+            if let Some(mut chapter) = novel.chapters().filter(Chapter::slug.eq(slug)).first().await? {
+                update!(chapter {
+                    position: (index + 1) as i64
+                })
+                .await?;
+            }
+        }
+
+        Ok(())
+    })
+    .await?;
+
+    inertia::flash("toast", "Orden actualizado.")?;
+
+    Ok(Redirect::to(format!("/admin/novels/{}/chapters", novel.slug)))
+}
+
+pub async fn publish(novel: Novel, Valid(form): Valid<PublishChapters>) -> laravel::Result<Redirect> {
+    update!(novel.chapters().filter(Chapter::slug.is_in(&form.slugs)) {
+        published: form.published,
+    })
+    .await?;
+
+    inertia::flash(
+        "toast",
+        if form.published {
+            "Capítulos publicados."
+        } else {
+            "Capítulos despublicados."
+        },
+    )?;
+
+    Ok(Redirect::to(format!("/admin/novels/{}/chapters", novel.slug)))
 }
 
 pub async fn index(novel: Novel) -> laravel::Result<Page> {
