@@ -41,10 +41,11 @@ Nada de esta lista está implementado. Está ordenado por impacto y riesgo.
 
 ## 4. Build y despliegue
 
-- **Build más rápido**: cada despliegue recompila todas las dependencias Rust (~3 min).
-  Con `cargo-chef` o una capa de dependencias se reduciría bastante.
-- **Recortar la imagen**: `image` entra con todos los formatos (AVIF, EXR, TIFF...);
-  activando solo jpeg/png/gif/webp/bmp baja el tamaño del binario y el tiempo de build.
+- ~~**Build más rápido**: cada despliegue recompila todas las dependencias Rust (~3 min).
+  Con `cargo-chef` o una capa de dependencias se reduciría bastante.~~ (hecho: cargo-chef)
+- ~~**Recortar la imagen**: `image` entra con todos los formatos (AVIF, EXR, TIFF...);
+  activando solo jpeg/png/gif/webp/bmp baja el tamaño del binario y el tiempo de build.~~
+  (hecho: solo jpeg/png/gif/webp/bmp)
 - **Separar migración y seed del arranque**: hoy el entrypoint migra y siembra en cada
   boot. Es idempotente, pero el seed podría ser opt-in (`SEED_ON_BOOT`) y la contraseña
   del admin no se actualiza si el usuario ya existe.
@@ -71,8 +72,8 @@ Nada de esta lista está implementado. Está ordenado por impacto y riesgo.
 
 ## 7. Rendimiento
 
-- El catálogo hace **una consulta de conteo por novela** (N+1). Con 7 novelas es
-  irrelevante; con cientos conviene una consulta agrupada.
+- ~~El catálogo hace **una consulta de conteo por novela** (N+1). Con 7 novelas es
+  irrelevante; con cientos conviene una consulta agrupada.~~ (hecho: `with_count_where`)
 - Cache fuerte de assets estáticos (los activos con hash ya se pueden cachear).
 
 ## 8. Limpieza

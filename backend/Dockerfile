@@ -6,9 +6,18 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Build the backend binary.
-FROM rust:1-bookworm AS rust-builder
+# Build the backend binary, caching compiled dependencies between builds.
+FROM rust:1-bookworm AS chef
+RUN cargo install cargo-chef
 WORKDIR /app
+
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS rust-builder
+COPY --from=planner /app/recipe.json recipe.json
+RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
 RUN cargo build --release --locked
 
