@@ -1,0 +1,44 @@
+services:
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_DB: publisher
+            POSTGRES_USER: publisher
+            POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U publisher -d publisher']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    backend:
+        build: .
+        ports:
+            - '8000:8000'
+        depends_on:
+            postgres:
+                condition: service_healthy
+        environment:
+            APP_NAME: Publisher
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY:?set APP_KEY in .env}
+            APP_URL: ${APP_URL:-http://localhost:8000}
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: 8000
+            DB_CONNECTION: postgres
+            DATABASE_URL: postgres://publisher:${DB_PASSWORD:-secret}@postgres/publisher
+            SESSION_DRIVER: database
+            CACHE_STORE: database
+            QUEUE_CONNECTION: sync
+            FILESYSTEM_DISK: local
+            ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+            ADMIN_PASSWORD: ${ADMIN_PASSWORD:-password}
+        volumes:
+            - storage:/app/storage
+
+volumes:
+    postgres-data:
+    storage:
