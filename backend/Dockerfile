@@ -9,9 +9,7 @@ RUN npm run build
 # Build the backend binary.
 FROM rust:1-bookworm AS rust-builder
 WORKDIR /app
-COPY Cargo.toml Cargo.lock rustfmt.toml build.rs ./
-COPY src ./src
-COPY database ./database
+COPY . .
 RUN cargo build --release --locked
 
 # Runtime image.
