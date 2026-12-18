@@ -1,71 +1,22 @@
 # Publisher
 
-## Editar novelas y capítulos
+Sitio de autopublicación de novelas. La aplicación vive en `backend/`: un backend
+Laravel for Rust (PostgreSQL) con frontend Inertia + Vue 3 que sirve el sitio público
+y el panel de administración.
 
-Cada novela tiene una carpeta en `src/content/novelas/`. Dentro, `novela.md`
-define el título (`title`), la sinopsis (`summary`) y la posición en el catálogo
-(`order`). La portada correspondiente va en `public/portadas/<novela>.webp`.
+- `backend/` — aplicación completa. Instrucciones en `backend/README.md`.
+- `src/content/` — novelas originales en Markdown (fuente editorial; el contenido ya
+  está cargado en el seeder del backend).
+- `DESIGN.md`, `PRODUCT.md` — decisiones de diseño y producto del sitio editorial.
+- `IMPROVEMENTS.md` — mejoras pendientes propuestas.
 
-Cada capítulo es un archivo en `capitulos/` dentro de esa carpeta. Escribe el
-título y la posición del capítulo en el encabezado, y el texto en Markdown
-debajo del segundo `---`.
-
-```markdown
----
-title: "La luz encendida"
-order: 1
----
-
-El autobús la dejó en la curva.
-```
-
-Usa números enteros positivos para `order`. El nombre de la carpeta de la
-novela y el nombre del archivo del capítulo forman la URL y la clave del
-avance guardado. Mantenlos al editar un capítulo ya publicado.
-
-Ejecuta `npm run dev` para revisar los cambios y `npm run build` para generar
-el sitio estático.
-
-## Plantilla de Astro
+## Desarrollo
 
 ```sh
-npm create astro@latest -- --template minimal
+cd backend
+npm install
+npm run build      # o `npm run dev` para Vite en caliente
+cargo run
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+La app queda en `http://localhost:8000` y el panel en `/login`.
