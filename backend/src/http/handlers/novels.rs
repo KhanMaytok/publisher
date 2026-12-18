@@ -7,22 +7,24 @@ use crate::models::{Chapter, Novel};
 pub async fn index() -> laravel::Result<Page> {
     let novels = Novel::query()
         .filter(Novel::published.eq(true))
+        .with_count_where(Novel::chapters, Chapter::published.eq(true))
         .order_by(Novel::position.asc())
         .order_by(Novel::id.asc())
         .get()
         .await?;
 
-    let mut catalog = Vec::with_capacity(novels.len());
-    for novel in novels {
-        let chapter_count = novel.chapters().filter(Chapter::published.eq(true)).count().await?;
-        catalog.push(json!({
-            "slug": novel.slug,
-            "title": novel.title,
-            "summary": novel.summary,
-            "cover": novel.cover,
-            "chapter_count": chapter_count,
-        }));
-    }
+    let catalog = novels
+        .iter()
+        .map(|novel| {
+            json!({
+                "slug": novel.slug,
+                "title": novel.title,
+                "summary": novel.summary,
+                "cover": novel.cover,
+                "chapter_count": novel.chapters.count(),
+            })
+        })
+        .collect::<Vec<_>>();
 
     Ok(inertia::render("Catalog", props! { novels => catalog }))
 }
